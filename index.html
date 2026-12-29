@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ứng dụng tính toán TDIC</title>
+<link rel="stylesheet" href="chung/font.css">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><link rel="icon" href="chung/icon-192.png"><link rel="apple-touch-icon" href="chung/icon-192.png"><meta name="theme-color" content="#0d6b45"><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f5;color:#15201f;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+.w{max-width:920px;margin:0 auto;padding:0 20px}
+header{background:#0d6b45;color:#fff;padding:26px 0}header .w{display:flex;align-items:center;gap:24px}header img{width:150px;height:auto;flex:none}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.2;margin:0 0 6px}header p{margin:0;color:#cfe8db}
+h2{font-size:18px;margin:32px 0 12px;color:#0a5536}
+.the{background:#fff;border:1px solid #cfdcd5;border-radius:10px;padding:20px;display:flex;gap:20px;align-items:center;justify-content:space-between}
+h3{margin:0 0 4px;font-size:20px}.the p{margin:0;color:#4c5a56;max-width:60ch}.the small{display:block;margin-top:8px;font-size:14px;color:#4c5a56}
+.nut{display:flex;flex-direction:column;gap:8px;flex:none;width:150px}.nut>*{min-height:44px;border-radius:7px;font:600 15px "Be Vietnam Pro",system-ui,sans-serif;display:grid;place-items:center;text-decoration:none;cursor:pointer;border:1.5px solid #0d6b45;color:#0d6b45;background:#fff}.nut a{background:#0d6b45;color:#fff}
+:focus-visible{outline:3px solid #c63f16;outline-offset:2px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid #cfdcd5}li{padding:12px 2px;border-bottom:1px solid #cfdcd5;color:#4c5a56}
+footer{margin:36px 0;font-size:14px;color:#4c5a56}
+@media(max-width:600px){header .w{gap:16px}header img{width:104px}.the{flex-direction:column;align-items:stretch}.nut{width:auto;flex-direction:row}.nut>*{flex:1}}
+</style></head><body>
+<header><div class="w"><img src="coc/logo.png" alt="TDIC" width="790" height="391"><div><h1>Ứng dụng tính toán công trình</h1><p>Dùng nội bộ và cho người được TDIC mời</p></div></div></header>
+<main class="w"><h2>Nền móng</h2>
+<div class="the"><div><h3>Tính cọc khoan nhồi</h3><p>Sức chịu tải trong đất, IGM và đá, nhóm cọc, nội lực đầu cọc, kiểm toán thân cọc theo TCVN 11823:2017 và FHWA. Xuất Word, Excel.</p><small>Phiên bản 1.0, ngày 29/12/2026</small></div><div class="nut"><a href="coc/">Mở</a><button data-l="coc/">Sao chép link</button></div></div>
+<h2>Sẽ bổ sung</h2><ul><li>Tính mố cầu chữ U</li><li>Tính trụ cầu</li><li>Tính bê tông bịt đáy</li></ul>
+<footer>Số liệu nhập chỉ lưu trong trình duyệt của người dùng. Kết quả phải được kỹ sư kiểm tra trước khi đưa vào hồ sơ.</footer></main>
+<script>
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const u=new URL(b.dataset.l,location.href).href;try{await navigator.clipboard.writeText(u);b.textContent='Đã sao chép';setTimeout(()=>b.textContent='Sao chép link',2000)}catch(_){prompt('Sao chép link:',u)}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
