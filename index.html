@@ -8,7 +8,7 @@
 header{background:#0d6b45;color:#fff;padding:26px 0}header .w{display:flex;align-items:center;gap:24px}header img{width:150px;height:auto;flex:none}
 h1{font-size:clamp(23px,4vw,32px);line-height:1.2;margin:0 0 6px}header p{margin:0;color:#cfe8db}
 h2{font-size:18px;margin:32px 0 12px;color:#0a5536}
-.the{background:#fff;border:1px solid #cfdcd5;border-radius:10px;padding:20px;display:flex;gap:20px;align-items:center;justify-content:space-between}
+.the+.the{margin-top:14px}.the{background:#fff;border:1px solid #cfdcd5;border-radius:10px;padding:20px;display:flex;gap:20px;align-items:center;justify-content:space-between}
 h3{margin:0 0 4px;font-size:20px}.the p{margin:0;color:#4c5a56;max-width:60ch}.the small{display:block;margin-top:8px;font-size:14px;color:#4c5a56}
 .nut{display:flex;flex-direction:column;gap:8px;flex:none;width:150px}.nut>*{min-height:44px;border-radius:7px;font:600 15px "Be Vietnam Pro",system-ui,sans-serif;display:grid;place-items:center;text-decoration:none;cursor:pointer;border:1.5px solid #0d6b45;color:#0d6b45;background:#fff}.nut a{background:#0d6b45;color:#fff}
 :focus-visible{outline:3px solid #c63f16;outline-offset:2px}
@@ -19,7 +19,10 @@ footer{margin:36px 0;font-size:14px;color:#4c5a56}
 <header><div class="w"><img src="coc/logo.png" alt="TDIC" width="790" height="391"><div><h1>Ứng dụng tính toán công trình</h1><p>Công cụ tính toán thiết kế cầu, đường của TDIC</p></div></div></header>
 <main class="w"><h2>Nền móng</h2>
 <div class="the"><div><h3>Tính cọc khoan nhồi</h3><p>Sức chịu tải trong đất, IGM và đá, nhóm cọc, nội lực đầu cọc, kiểm toán thân cọc theo TCVN 11823:2017 và FHWA. Xuất Word, Excel.</p><small>Phiên bản 1.1, ngày 30/12/2026</small></div><div class="nut"><a href="coc/">Mở</a><button data-l="coc/">Sao chép link</button></div></div>
-<h2>Sẽ bổ sung</h2><ul><li>Tính mố cầu chữ U</li><li>Tính trụ cầu</li><li>Tính bê tông bịt đáy</li></ul>
+<h2>Mố, trụ cầu</h2>
+<div class="the"><div><h3>Tính mố cầu</h3><p>Mố chữ U bê tông cốt thép, móng nông hoặc móng cọc: tải trọng, tổ hợp, kiểm toán theo TCVN 11823:2017. Nối với app cọc. Xuất Word, Excel.</p><small>Phiên bản 1.0, ngày 30/12/2026</small></div><div class="nut"><a href="mo/">Mở</a><button data-l="mo/">Sao chép link</button></div></div>
+<div class="the"><div><h3>Tính trụ cầu</h3><p>Thân một cột hoặc hai cột, cầu chéo, giật cấp, móng nông hoặc móng cọc theo TCVN 11823:2017. Nối với app cọc. Xuất Word, Excel.</p><small>Phiên bản 1.0, ngày 30/12/2026</small></div><div class="nut"><a href="tru/">Mở</a><button data-l="tru/">Sao chép link</button></div></div>
+<h2>Sẽ bổ sung</h2><ul><li>Tính bê tông bịt đáy</li></ul>
 <footer>Số liệu nhập chỉ lưu trong trình duyệt của người dùng. Kết quả phải được kỹ sư kiểm tra trước khi đưa vào hồ sơ.</footer></main>
 <script>
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const u=new URL(b.dataset.l,location.href).href;try{await navigator.clipboard.writeText(u);b.textContent='Đã sao chép';setTimeout(()=>b.textContent='Sao chép link',2000)}catch(_){prompt('Sao chép link:',u)}});
