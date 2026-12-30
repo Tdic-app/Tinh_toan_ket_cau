@@ -34,6 +34,8 @@ function layers(d) {
 }
 /* tải theo từng TTGH: 1 cường độ, 2 đặc biệt, 3 sử dụng */
 /* độ cứng dọc trục đầu cọc theo địa chất: thanh EA trên gối đàn hồi. Ma sát bên k = 2πG/ζ (ζ = 4), mũi Kb = 2D·G/(1−ν), G = Es/2(1+ν), ν = 0,3; Es từng lớp như mô hình chịu ngang (Randolph và Wroth) */
+/* mô đun đàn hồi bê tông (MPa): TCVN 11823-5 Điều 4.2.4, khối lượng riêng theo TCVN 11823-3 Bảng 6 */
+function ecBT(d) { const f = +d.fc, w = f <= 35 ? 2320 : 2240+2.29*f; return .0017*w*w*pow(f, .33); }
 function cungDoc(d, r, E) {
   const ne = 160, h = r.L/ne, EA = E*PI*r.D*r.D/4, G = z => esAt(d, r, z)/2.6; let K = 2*r.D*G(+d.Zbe-r.L-r.D/2)/.7;
   for (let i=ne-1;i>=0;i--) { const k = 2*PI*G(+d.Zbe-(i+.5)*h)/4*h; K += k/2; K = K*EA/h/(K+EA/h); K += k/2; }
@@ -44,7 +46,7 @@ function demCoc(d, n) {
   const S = layers(d); if (!S.length || !(+d.D > 0) || !(+d.fc > 0)) return null; const nL = S.length; let Zm = +d.Zmui;
   if (+d.cachMui === 2) { const i = num(d.lopMui) > 0 ? min(+d.lopMui, nL) : nL; Zm = S[i-1].mat-num(d.ngam); }
   const L = +d.Zbe-Zm; if (!(L > 0)) return null;
-  const spt = d.spt.filter(p => has(p.z) && has(p.n)).map(p => ({z:+p.z, N:+p.n*30/(num(p.x) > 0 ? +p.x : 30)*(+d.ER)/60})), D = +d.D, E = 4800*sqrt(+d.fc)*1000;
+  const spt = d.spt.filter(p => has(p.z) && has(p.n)).map(p => ({z:+p.z, N:+p.n*30/(num(p.x) > 0 ? +p.x : 30)*(+d.ER)/60})), D = +d.D, E = ecBT(d)*1000;
   const r = {S, n, L, D, tt:1, sD:+d.s/D, Ztd:min(+d.Zbe,+d.Zdat), lopAt:z => { let i = 0; while (i < nL-1 && S[i].day_ >= z) i++; return i; }, Nz:z => spt.length < 2 ? 0 : lin(spt.map(p=>p.z), spt.map(p=>p.N), z)};
   const a = ngang(d, r, 1, 0, 2), b = ngang(d, r, 0, -1, 2), Kd = num(d.kDoc) > 0 ? num(d.kDoc)*1000 : cungDoc(d, r, E);
   if (!(b.r0 < 0) || !(a.r0 < 0)) return null; if (!(Kd > 0)) return null; return {fH:-a.r0, fM:-b.r0, Kd};
@@ -284,13 +286,13 @@ function lunDon(d, r, N) {
   if (!(N > 0)) return null; if (r.seg.some(o => [3,5,6].includes(o.X) && o.Lt > 0) || [3,5,6].includes(r.tM)) return {ngoai:true};
   const Rs = r.seg.filter(o=>o.X===2).reduce((s,o)=>s+o.Rs,0), soi = o => o.X===1 && num(r.S[o.i].m)===0 && has(r.S[o.i].m), Rg = r.seg.filter(soi).reduce((s,o)=>s+o.Rs,0), Rc = r.seg.filter(o=>o.X!==2&&!soi(o)).reduce((s,o)=>s+o.Rs,0), t = r.tM===2 ? HD.ms : HD.mc;
   const Q = p => Rs*lin(HD.bs[0],HD.bs[1],p)+Rc*lin(HD.bc[0],HD.bc[1],p)+Rg*lin(HD.bg[0],HD.bg[1],p)+r.Rp*lin(t[0],t[1],p);
-  let p = 0; while (p < 10 && Q(p) < N) p += .005; const dan = N*r.L/(r.Ap*4800*sqrt(+d.fc)*1000)*1000*.75;
+  let p = 0; while (p < 10 && Q(p) < N) p += .005; const dan = N*r.L/(r.Ap*ecBT(d)*1000)*1000*.75;
   return {p, s:p/100*r.D*1000, dan, N, vuot:p >= 10};
 }
 /* lún nhóm: Điều 5.2.2, 7.2.3, 8.2.2.4 */
 function lun(d, r) {
   const q0 = r.ld.g[3]; if (!(q0.SV > 0)) return null;
-  const S = r.S, m = mongTD(r), {B, L:Lg, ze, Db, dinh} = m, Ec = 4800*sqrt(+d.fc)*1000, eN = q0.SV/r.n, dan = eN*r.L/(r.Ap*Ec)*1000*.75, Vt = has(d.SVtt) ? +d.SVtt : q0.SV;
+  const S = r.S, m = mongTD(r), {B, L:Lg, ze, Db, dinh} = m, Ec = ecBT(d)*1000, eN = q0.SV/r.n, dan = eN*r.L/(r.Ap*Ec)*1000*.75, Vt = has(d.SVtt) ? +d.SVtt : q0.SV;
   const out = {B, Lg, N:eN, dan, cat:0, set:0, da:0, ghi:[], chi:[], Db, ze, q:q0.SV/(B*Lg), Vt, don: lunDon(d, r, q0.Nmax)};
   if (m.da) { const lm = S[r.iM], qu = r.quM > 0 ? r.quM : 0;
     if (has(d.GSI) && qu > 0) { const Em = 1000*(qu < 100 ? sqrt(qu/100) : 1)*pow(10,(d.GSI-10)/40), bz = lin([1,2,3,5,10],[1.08,1.10,1.15,1.24,1.41],Lg/B); out.Em = Em; out.da = out.q/1000*(1-.25*.25)*B*sqrt(Lg/B)/bz/Em*1000; }
@@ -319,7 +321,7 @@ function esAt(d, r, z) { // kPa
   const u = z < +d.Znuoc, k = N < 10 ? 0 : N <= 30 ? 1 : 2; return (u ? [4.7,12.6,31.4] : [9.4,25.1,62.9])[k]*1000*max(0,x);
 }
 function ngang(d, r, H, M0, nap) {
-  const Pm = r.n <= 1 ? 1 : has(d.Pm) ? +d.Pm : PM(r.sD, max(1, +d.nHang)), EI = 4800*sqrt(+d.fc)*1000*PI*r.D**4/64*num(d.kEI), ne = 160, h = r.L/ne, nd = 2*(ne+1), bw = 3;
+  const Pm = r.n <= 1 ? 1 : has(d.Pm) ? +d.Pm : PM(r.sD, max(1, +d.nHang)), EI = ecBT(d)*1000*PI*r.D**4/64*num(d.kEI), ne = 160, h = r.L/ne, nd = 2*(ne+1), bw = 3;
   const K = Array.from({length:nd}, () => new Float64Array(2*bw+1)), f = new Float64Array(nd), add = (i,j,v) => { K[i][j-i+bw] += v; };
   const c = EI/h**3, ke = [[12,6*h,-12,6*h],[6*h,4*h*h,-6*h,2*h*h],[-12,-6*h,12,-6*h],[6*h,2*h*h,-6*h,4*h*h]];
   for (let e=0;e<ne;e++) for (let i=0;i<4;i++) for (let j=0;j<4;j++) add(2*e+i, 2*e+j, c*ke[i][j]);
