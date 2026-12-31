@@ -24,6 +24,8 @@ footer{margin:36px 0;font-size:14px;color:#4c5a56}
 <h2>Mố, trụ cầu</h2>
 <div class="the"><div><h3>Tính mố cầu</h3><p>Mố chữ U bê tông cốt thép, móng nông hoặc móng cọc: tải trọng, tổ hợp, kiểm toán theo TCVN 11823:2017. Nối với app cọc. Xuất Word, Excel.</p><small>Phiên bản 1.0, ngày 30/12/2026</small></div><div class="nut"><a href="mo/">Mở</a><button data-l="mo/">Sao chép link</button></div></div>
 <div class="the"><div><h3>Tính trụ cầu</h3><p>Thân một cột hoặc hai cột, cầu chéo, giật cấp, móng nông hoặc móng cọc theo TCVN 11823:2017. Nối với app cọc. Xuất Word, Excel.</p><small>Phiên bản 1.0, ngày 30/12/2026</small></div><div class="nut"><a href="tru/">Mở</a><button data-l="tru/">Sao chép link</button></div></div>
+<h2>Kết cấu nhịp</h2>
+<div class="the"><div><h3>Tính dầm cầu dự ứng lực</h3><p>Dầm giản đơn Super-T, bản rỗng căng trước, dầm I, dầm T căng sau: nội lực, mất mát, ứng suất, uốn, cắt, vùng đầu dầm, độ võng theo TCVN 11823:2017. Xuất Word, Excel.</p><small>Phiên bản 1.0, ngày 31/12/2026</small></div><div class="nut"><a href="dam/">Mở</a><button data-l="dam/">Sao chép link</button></div></div>
 <footer>Số liệu nhập chỉ lưu trong trình duyệt của người dùng. Kết quả phải được kỹ sư kiểm tra trước khi đưa vào hồ sơ.</footer></main>
 <script>
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const u=new URL(b.dataset.l,location.href).href;try{await navigator.clipboard.writeText(u);b.textContent='Đã sao chép';setTimeout(()=>b.textContent='Sao chép link',2000)}catch(_){prompt('Sao chép link:',u)}});
