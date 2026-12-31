@@ -30,7 +30,7 @@ h1{font-size:clamp(26px,3.4vw,36px);font-weight:700}header p{margin:4px 0 0;colo
 </style>
 <div id="khung"><aside id="ben"><div class="logo"><img src="logo.png" alt="TDIC" width="790" height="391"></div><div class="ten"><h1>Tính cọc khoan nhồi</h1><p>Trong đất, IGM và đá, theo TCVN 11823:2017 và FHWA</p></div>
 <nav role="tablist" id="nav" aria-label="Các bước nhập số liệu"></nav>
-<div class="nut"><button id="bMo">Mở số liệu</button><button id="bLuu">Lưu số liệu</button><button id="bMoCau">Nhận từ app mố, trụ</button><button id="bVeMo">Chuyển về app mố, trụ</button><button class="ch" id="bW">Xuất Word</button><button class="ch" id="bX">Xuất Excel</button></div><div class="lien"><a href="../">← Trang chủ ứng dụng TDIC</a><br>Phiên bản 1.1, ngày 30/12/2026</div><input type="file" id="file" accept=".json,.xlsx" hidden></aside>
+<div class="nut"><button id="bMo">Mở số liệu</button><button id="bLuu">Lưu số liệu</button><button id="bMoCau">Nhận từ app mố, trụ</button><button id="bVeMo">Chuyển về app mố, trụ</button><button class="ch" id="bW">Xuất Word</button><button class="ch" id="bX">Xuất Excel</button></div><div class="lien"><a href="../">← Trang chủ ứng dụng TDIC</a><br>Phiên bản 1.2, ngày 31/12/2026</div><input type="file" id="file" accept=".json,.xlsx" hidden></aside>
 
 
 <style>
@@ -193,11 +193,14 @@ async function luu(ten,data){if(D_){if(taiVe===undefined)await Promise.race([D_,
 const tenf=()=>('Coc khoan nhoi '+[d.hangMuc,d.loKhoan].filter(Boolean).join(' ')).replace(/[^\p{L}\p{M}\d ._-]/gu,' ').replace(/\s+/g,' ').trim();
 const png=(s,w,h)=>new Promise((y,n)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w*2.5;c.height=h*2.5;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);const b=atob(c.toDataURL('image/png').split(',')[1]);y(Uint8Array.from(b,q=>q.charCodeAt(0)))};i.onerror=()=>n(Error('Không tạo được hình'));i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
 async function viec(id,fn){const b=$(id),t=b.textContent;b.disabled=true;b.textContent='Đang tạo…';try{const r=await fn();bao(r===false?'':r)}catch(x){bao(x.message||'Có lỗi khi tạo tệp')}b.disabled=false;b.textContent=t}
-$('bX').onclick=()=>viec('bX',async()=>{tinh();if(!o)throw Error('Chưa có kết quả để xuất');const Z=await zip(),t=window.TPL||(window.TPL=await fetch('template.json').then(r=>{if(!r.ok)throw Error('Không tải được mẫu Excel');return r.json()}));return await luu(tenf()+'.xlsx',await XUAT.excel(d,o,tt,t,Z))&&'Đã xuất Excel. Khi mở, bấm Enable Editing để Excel tính lại các công thức.'});
-$('bW').onclick=()=>viec('bW',async()=>{tinh();if(!o)throw Error('Chưa có kết quả để xuất');const K=await dx(),h={},s1=FIG.chinh(d,o,sw,700,620,true,tt);h.chinh={data:await png(s1,700,620),w:600,h:531,ten:`Hình 1. Địa tầng, N60 và sức kháng theo chiều sâu mũi cọc, TTGH ${XUAT.TT[tt].toLowerCase()}`};
- const m=FIG.matcat(d,300,true);if(m)h.mc={data:await png(m,300,300),w:220,h:220,ten:'Mặt cắt ngang thân cọc'};
- if(o.r.ld.combos.length){const L=o.r.ld,c=FIG.thChinh(L,tt)||FIG.thChinh(L),q=hMB(1),z=+q.match(/height="(\d+)"/)[1];if(q)h.mb={data:await png(q,640,z),w:560,h:Math.round(560*z/640),ten:`Mặt bằng nhóm cọc và lực nén đầu cọc (kN), ${tenTH(c,L.combos.indexOf(c))}`}}
+/* hình của phần kiểm toán bổ sung, dùng chung cho Word và Excel */
+const hinhBS=async h=>{const m=FIG.matcat(d,300,true);if(m)h.mc={data:await png(m,300,300),w:220,h:220,ten:'Mặt cắt ngang thân cọc'};
  const p=hPM(1);if(p)h.pm={data:await png(p,560,360),w:460,h:296,ten:'Hình 2. Biểu đồ tương tác nén uốn của thân cọc'};const g=hNg(1);if(g)h.ng={data:await png(g,700,380),w:600,h:326,ten:`Hình 3. Chuyển vị, mô men, lực cắt theo chiều sâu, TTGH ${XUAT.TT[coT()].toLowerCase()}`};
+ return h};
+$('bX').onclick=()=>viec('bX',async()=>{tinh();if(!o)throw Error('Chưa có kết quả để xuất');const Z=await zip(),t=window.TPL||(window.TPL=await fetch('template.json').then(r=>{if(!r.ok)throw Error('Không tải được mẫu Excel');return r.json()}));return await luu(tenf()+'.xlsx',await XUAT.excel(d,o,tt,t,Z,await hinhBS({})))&&'Đã xuất Excel. Khi mở, bấm Enable Editing để Excel tính lại các công thức.'});
+$('bW').onclick=()=>viec('bW',async()=>{tinh();if(!o)throw Error('Chưa có kết quả để xuất');const K=await dx(),h={},s1=FIG.chinh(d,o,sw,700,620,true,tt);h.chinh={data:await png(s1,700,620),w:600,h:531,ten:`Hình 1. Địa tầng, N60 và sức kháng theo chiều sâu mũi cọc, TTGH ${XUAT.TT[tt].toLowerCase()}`};
+ await hinhBS(h);
+ if(o.r.ld.combos.length){const L=o.r.ld,c=FIG.thChinh(L,tt)||FIG.thChinh(L),q=hMB(1),z=+q.match(/height="(\d+)"/)[1];if(q)h.mb={data:await png(q,640,z),w:560,h:Math.round(560*z/640),ten:`Mặt bằng nhóm cọc và lực nén đầu cọc (kN), ${tenTH(c,L.combos.indexOf(c))}`}}
  return await luu(tenf()+'.docx',await XUAT.word(d,o,tt,h,K,true))&&'Đã xuất thuyết minh Word.'});
 $('bLuu').onclick=()=>viec('bLuu',async()=>await luu(tenf()+'.json',JSON.stringify(d,null,1))&&'Đã lưu tệp số liệu.');
 $('bMo').onclick=()=>$('file').click();
